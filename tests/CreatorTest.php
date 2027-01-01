@@ -59,6 +59,29 @@ class CreatorTest extends TestCase
         $this->assertEquals('1397-10-11 10:20:11', $datetime);
     }
 
+    public function testInstanceWithNullAndExistingInputTypes()
+    {
+        $timezone = new DateTimeZone('UTC');
+        $before = time();
+        $implicit = Jalali::instance();
+        $explicit = Jalali::instance(null, $timezone);
+        $after = time();
+
+        foreach ([$implicit, $explicit] as $instance) {
+            $this->assertInstanceOf(Jalali::class, $instance);
+            $this->assertGreaterThanOrEqual($before, $instance->getTimestamp());
+            $this->assertLessThanOrEqual($after, $instance->getTimestamp());
+        }
+        $this->assertSame('UTC', $explicit->getTimezone()->getName());
+
+        $date = new DateTime('2019-01-01 10:20:11', $timezone);
+        $expected = $date->getTimestamp();
+        $jalali = Jalali::instance($date);
+        foreach ([$date, $expected, '2019-01-01 10:20:11', $jalali] as $input) {
+            $this->assertSame($expected, Jalali::instance($input, $timezone)->getTimestamp());
+        }
+    }
+
     public function testInstanceFromDateTimeWithTimezone()
     {
         $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
